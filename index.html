@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Algorithm Study Guide</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+        :root {
+            --bg-primary: linear-gradient(135deg, #87ceeb 0%, #1e90ff 100%);
+            --bg-secondary: #1a1a2e;
+            --card-bg: linear-gradient(145deg, #90EE90 0%, #228B22 100%);
+            --card-bg-dark: linear-gradient(145deg, #2a5a2a 0%, #1a3a1a 100%);
+            --text-primary: #333;
+            --text-secondary: #fff;
+            --border-color: #8B4513;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.5s ease;
+        }
+
+        body.dark-mode {
+            background: linear-gradient(135deg, #0f0f1e 0%, #1a1a2e 100%);
+        }
+
+        body.dark-mode .algorithm-card {
+            background: var(--card-bg-dark);
+            color: #e0e0e0;
+        }
+
+        body.dark-mode .step {
+            background: rgba(100, 150, 100, 0.3);
+            color: #d0d0d0;
+            border-left-color: #7FFF7F;
+        }
+
+        body.dark-mode .algorithm-card h3 {
+            background: rgba(100, 150, 100, 0.2);
+            color: #90EE90;
+        }
+
+        body.dark-mode .algorithm-card h2 {
+            color: #90EE90;
+        }
+
+        body.dark-mode .note {
+            background: linear-gradient(145deg, #3a3a1a, #2a2a0a);
+            color: #FFD700;
+            border-color: #FF8C00;
+        }
+
+        body.dark-mode .section-header {
+            background: linear-gradient(145deg, #3a5a3a 0%, #2a4a2a 100%);
+            color: #90EE90;
+            border-color: #7FFF7F;
+            box-shadow: 0 4px 0 #1a2a1a;
+        }
+
+        body.dark-mode .section-header:hover {
+            box-shadow: 0 6px 0 #1a2a1a;
+        }
+
+        body.dark-mode .section-header.active {
+            background: linear-gradient(145deg, #3a5a3a 0%, #1a3a1a 100%);
+            box-shadow: 0 2px 0 #1a2a1a;
+        }
+
+        body.dark-mode button {
+            background: linear-gradient(145deg, #3a5a3a 0%, #2a4a2a 100%);
+            border-color: #7FFF7F;
+            color: #90EE90;
+            box-shadow: 0 4px 0 #1a2a1a;
+        }
+
+        body.dark-mode button:hover {
+            box-shadow: 0 6px 0 #1a2a1a;
+        }
+
+        body.dark-mode code {
+            background: #1a3a1a;
+            color: #90EE90;
+            border-color: #3a5a3a;
+        }
+
+        body.dark-mode .footer {
+            color: #90EE90;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            color: #fff;
+            text-shadow: 3px 3px 0 #333;
+        }
+
+        h1 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            color: #ffff00;
+            text-shadow: 4px 4px 0 #8b4513, 8px 8px 0 rgba(0,0,0,0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            color: #90EE90;
+            text-shadow: 2px 2px 0 #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .algorithm-card {
+            background: linear-gradient(145deg, #90EE90 0%, #228B22 100%);
+            border: 8px solid #8B4513;
+            border-radius: 0px;
+            padding: 25px;
+            box-shadow: 
+                inset -4px -4px 0 rgba(0,0,0,0.3),
+                inset 2px 2px 0 rgba(255,255,255,0.3),
+                0 8px 0 #654321,
+                0 10px 0 rgba(0,0,0,0.3);
+            transform: translate(0, 0);
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .algorithm-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 
+                inset -4px -4px 0 rgba(0,0,0,0.3),
+                inset 2px 2px 0 rgba(255,255,255,0.3),
+                0 12px 0 #654321,
+                0 14px 0 rgba(0,0,0,0.3);
+        }
+
+        .algorithm-card:active {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                inset -4px -4px 0 rgba(0,0,0,0.3),
+                inset 2px 2px 0 rgba(255,255,255,0.3),
+                0 4px 0 #654321,
+                0 6px 0 rgba(0,0,0,0.3);
+        }
+
+        .algorithm-card h2 {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.2em;
+            color: #333;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 6px solid #8B4513;
+            border-top: 2px solid rgba(255,255,255,0.5);
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+        }
+
+        .algorithm-card h3 {
+            font-size: 1em;
+            color: #1a1a1a;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            padding: 8px;
+            background: rgba(255,255,255,0.4);
+            border-left: 6px solid #8B4513;
+            border-top: 2px solid rgba(255,255,255,0.5);
+        }
+
+        .algorithm-card h3:first-of-type {
+            margin-top: 0;
+        }
+
+        .step {
+            background: rgba(255,255,255,0.6);
+            margin: 8px 0;
+            padding: 10px;
+            border-left: 6px solid #DC143C;
+            border-top: 2px solid rgba(255,255,255,0.5);
+            font-size: 0.95em;
+            color: #222;
+            line-height: 1.5;
+            border-radius: 0px;
+            box-shadow: inset -1px -1px 0 rgba(0,0,0,0.1);
+        }
+
+        .step strong {
+            color: #8B0000;
+        }
+
+        code {
+            background: #2C3E50;
+            color: #7FFF7F;
+            padding: 4px 8px;
+            border-radius: 0px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            border: 1px solid #1a1a1a;
+            box-shadow: inset -1px -1px 0 rgba(0,0,0,0.3);
+        }
+
+        .block-icon {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, #90EE90 0%, #228B22 100%);
+            border: 2px solid #8B4513;
+            margin-right: 8px;
+            vertical-align: middle;
+            border-radius: 2px;
+        }
+
+        .controls {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        button {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 0.8em;
+            background: linear-gradient(145deg, #FFD700 0%, #FFA500 100%);
+            border: 6px solid #FF8C00;
+            color: #333;
+            padding: 12px 30px;
+            margin: 10px;
+            cursor: pointer;
+            box-shadow: 
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 1px 1px 0 rgba(255,255,255,0.4),
+                0 6px 0 #CC6600,
+                0 8px 0 rgba(0,0,0,0.2);
+            transition: all 0.2s ease;
+            border-radius: 0px;
+        }
+
+        button:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 1px 1px 0 rgba(255,255,255,0.4),
+                0 8px 0 #CC6600,
+                0 10px 0 rgba(0,0,0,0.2);
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 1px 1px 0 rgba(255,255,255,0.4),
+                0 2px 0 #CC6600,
+                0 4px 0 rgba(0,0,0,0.2);
+        }
+
+        .footer {
+            text-align: center;
+            color: #fff;
+            text-shadow: 2px 2px 0 #333;
+            font-size: 0.9em;
+            margin-top: 40px;
+        }
+
+        .note {
+            background: linear-gradient(145deg, #FFE4B5, #FFD700);
+            border: 6px solid #FF8C00;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 0px;
+            color: #333;
+            font-weight: bold;
+            box-shadow: 
+                inset -2px -2px 0 rgba(0,0,0,0.1),
+                inset 1px 1px 0 rgba(255,255,255,0.4),
+                0 4px 0 #CC6600;
+        }
+
+        .section-header {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(145deg, #FFD700 0%, #FFA500 100%);
+            border: 6px solid #FF8C00;
+            color: #333;
+            padding: 15px 20px;
+            margin: 30px 0 0 0;
+            cursor: pointer;
+            font-size: 1.1em;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 1px 1px 0 rgba(255,255,255,0.4),
+                0 6px 0 #CC6600,
+                0 8px 0 rgba(0,0,0,0.2);
+            border-radius: 0px;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+
+        .section-header:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: 
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 1px 1px 0 rgba(255,255,255,0.4),
+                0 8px 0 #CC6600,
+                0 10px 0 rgba(0,0,0,0.2);
+        }
+
+        .section-header.active {
+            background: linear-gradient(145deg, #FF6347 0%, #DC143C 100%);
+            box-shadow: 
+                inset -2px -2px 0 rgba(0,0,0,0.2),
+                inset 1px 1px 0 rgba(255,255,255,0.2),
+                0 4px 0 #8B0000,
+                0 6px 0 rgba(0,0,0,0.2);
+            transform: translate(2px, 2px);
+        }
+
+        .section-content {
+            display: none;
+            margin-bottom: 20px;
+        }
+
+        .section-content.active {
+            display: block;
+        }
+
+        .toggle-icon {
+            font-size: 1.2em;
+            transition: transform 0.3s ease;
+        }
+
+        .section-header.active .toggle-icon {
+            transform: rotate(180deg);
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .section-header {
+                font-size: 0.9em;
+                padding: 12px 15px;
+            }
+        }
+
+        /* Minecraft dirt background pattern */
+        .pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                repeating-linear-gradient(90deg, transparent, transparent 16px, rgba(139, 69, 19, 0.1) 16px, rgba(139, 69, 19, 0.1) 32px),
+                repeating-linear-gradient(0deg, transparent, transparent 16px, rgba(139, 69, 19, 0.15) 16px, rgba(139, 69, 19, 0.15) 32px);
+            pointer-events: none;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body>
+    <div class="pattern"></div>
+
+    <header>
+        <h1>⛏ ALGORITHM MINE ⛏</h1>
+        <p class="subtitle">🎮 Mumbai University Exam Study Guide 🎮</p>
+    </header>
+
+    <div class="controls">
+        <button onclick="expandAll()">📂 Expand All</button>
+        <button onclick="collapseAll()">📁 Collapse All</button>
+        <button onclick="toggleDarkMode()">🌙 Toggle Dark Mode</button>
+    </div>
+
+    <!-- STACK AND QUEUE SECTION -->
+    <div style="width: 100%; max-width: 1400px; margin: 0 auto;">
+        <div class="section-header" onclick="toggleSection(this)">
+            <span>📦 STACK & QUEUE OPERATIONS 📦</span>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+            <div class="container">
+        <!-- Algorithm 1 -->
+        <div class="algorithm-card">
+            <h2>1️⃣ Reverse String<br>(Stack)</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> Start.</div>
+            <div class="step"><strong>Step 2:</strong> Initialize an empty stack.</div>
+            <div class="step"><strong>Step 3:</strong> Scan the string from left to right and <code>PUSH</code> each character onto the stack.</div>
+            <div class="step"><strong>Step 4:</strong> While the stack is not empty, <code>POP</code> the characters one by one.</div>
+            <div class="step"><strong>Step 5:</strong> Append each popped character to a new string (or print them).</div>
+            <div class="step"><strong>Step 6:</strong> Stop.</div>
+            <div class="note">💡 Uses LIFO Property: Last character in = First character out!</div>
+        </div>
+
+        <!-- Algorithm 2 -->
+        <div class="algorithm-card">
+            <h2>2️⃣ Stack using Array</h2>
+            <h3>PUSH Operation</h3>
+            <div class="step"><strong>Step 1:</strong> Check Overflow: If <code>TOP == MAX - 1</code>, print "Stack Overflow".</div>
+            <div class="step"><strong>Step 2:</strong> Increment <code>TOP = TOP + 1</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Insert element: <code>Stack[TOP] = item</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Exit.</div>
+            
+            <h3>POP Operation</h3>
+            <div class="step"><strong>Step 1:</strong> Check Underflow: If <code>TOP == -1</code>, print "Stack Underflow".</div>
+            <div class="step"><strong>Step 2:</strong> Retrieve: <code>item = Stack[TOP]</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Decrement <code>TOP = TOP - 1</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Exit.</div>
+        </div>
+
+        <!-- Algorithm 4 -->
+        <div class="algorithm-card">
+            <h2>4️⃣ Circular Queue<br>(Array)</h2>
+            <h3>ENQUEUE Operation</h3>
+            <div class="step"><strong>Step 1:</strong> Check Overflow: If <code>(rear + 1) % MAX == front</code>, exit.</div>
+            <div class="step"><strong>Step 2:</strong> If empty (<code>front == -1</code>), set <code>front = 0, rear = 0</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Else, <code>rear = (rear + 1) % MAX</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Insert: <code>Queue[rear] = item</code>.</div>
+            
+            <h3>DEQUEUE Operation</h3>
+            <div class="step"><strong>Step 1:</strong> Check Underflow: If <code>front == -1</code>, exit.</div>
+            <div class="step"><strong>Step 2:</strong> Retrieve: <code>item = Queue[front]</code>.</div>
+            <div class="step"><strong>Step 3:</strong> If <code>front == rear</code>, set both to <code>-1</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Else, <code>front = (front + 1) % MAX</code>.</div>
+            <div class="note">🔄 Circular = No Wasted Space!</div>
+        </div>
+
+        <!-- Algorithm 5 -->
+        <div class="algorithm-card">
+            <h2>5️⃣ Linear Queue<br>(Array)</h2>
+            <h3>ENQUEUE Operation</h3>
+            <div class="step"><strong>Step 1:</strong> Check Overflow: If <code>Rear == MAX - 1</code>, exit.</div>
+            <div class="step"><strong>Step 2:</strong> If empty (<code>Front == -1</code>), set <code>Front = 0</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Increment <code>Rear = Rear + 1</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Insert: <code>Queue[Rear] = item</code>.</div>
+            
+            <h3>DEQUEUE Operation</h3>
+            <div class="step"><strong>Step 1:</strong> Check Underflow: If <code>Front == -1</code> or <code>Front > Rear</code>, exit.</div>
+            <div class="step"><strong>Step 2:</strong> Retrieve: <code>item = Queue[Front]</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Increment <code>Front = Front + 1</code>.</div>
+            <div class="step"><strong>Step 4:</strong> If <code>Front > Rear</code>, reset both to <code>-1</code>.</div>
+            
+            <h3>DISPLAY Operation</h3>
+            <div class="step"><strong>Step 1:</strong> Check if empty. If yes, print "Queue is Empty".</div>
+            <div class="step"><strong>Step 2:</strong> Loop from <code>i = Front</code> to <code>Rear</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Print <code>Queue[i]</code> at each step.</div>
+            <div class="note">📊 FIFO Principle: First-In, First-Out</div>
+        </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- LINKED LIST SECTION -->
+    <div style="width: 100%; max-width: 1400px; margin: 0 auto;">
+        <div class="section-header" onclick="toggleSection(this)">
+            <span>🔗 LINKED LIST OPERATIONS 🔗</span>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+            <div class="container">
+        <!-- Algorithm 3 -->
+        <div class="algorithm-card">
+            <h2>3️⃣ Reverse Singly<br>Linked List</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> Initialize: <code>prev = NULL</code>, <code>curr = Head</code>, <code>next = NULL</code>.</div>
+            <div class="step"><strong>Step 2:</strong> Repeat until <code>curr == NULL</code>:</div>
+            <div class="step" style="margin-left: 20px;">• Store next: <code>next = curr → next</code><br>• Reverse link: <code>curr → next = prev</code><br>• Move prev: <code>prev = curr</code><br>• Move curr: <code>curr = next</code></div>
+            <div class="step"><strong>Step 3:</strong> Set <code>Head = prev</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Stop.</div>
+            <div class="note">🔗 3 Pointers = Success! (prev, curr, next)</div>
+        </div>
+
+        <!-- Algorithm 6 -->
+        <div class="algorithm-card">
+            <h2>6️⃣ Insert Node at End<br>(Singly Linked List)</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> Create a new node and assign the value to its data part.</div>
+            <div class="step"><strong>Step 2:</strong> Set the next pointer of the new node to <code>NULL</code>.</div>
+            <div class="step"><strong>Step 3:</strong> If list is empty (<code>HEAD == NULL</code>), set <code>HEAD = new node</code> and exit.</div>
+            <div class="step"><strong>Step 4:</strong> Otherwise, initialize <code>temp = HEAD</code>.</div>
+            <div class="step"><strong>Step 5:</strong> Traverse: while <code>(temp → next != NULL)</code>, move <code>temp = temp → next</code>.</div>
+            <div class="step"><strong>Step 6:</strong> Link last node: <code>temp → next = new node</code>.</div>
+            <div class="step"><strong>Step 7:</strong> Exit.</div>
+            <div class="note">📌 Must reach the last node before inserting!</div>
+        </div>
+
+        <!-- Algorithm 7 -->
+        <div class="algorithm-card">
+            <h2>7️⃣ Delete Particular<br>Element (Singly Linked List)</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> If list is empty, print "Underflow" and exit.</div>
+            <div class="step"><strong>Step 2:</strong> If deleting HEAD: <code>HEAD = HEAD → next</code>, free old node, exit.</div>
+            <div class="step"><strong>Step 3:</strong> Initialize: <code>curr = HEAD</code>, <code>prev = NULL</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Search: while <code>(curr != NULL and curr → data != item)</code>:<br>&nbsp;&nbsp;&nbsp;&nbsp;<code>prev = curr</code><br>&nbsp;&nbsp;&nbsp;&nbsp;<code>curr = curr → next</code></div>
+            <div class="step"><strong>Step 5:</strong> If <code>curr == NULL</code>, element not found. Exit.</div>
+            <div class="step"><strong>Step 6:</strong> Unlink: <code>prev → next = curr → next</code>.</div>
+            <div class="step"><strong>Step 7:</strong> Free memory of <code>curr</code> node.</div>
+            <div class="step"><strong>Step 8:</strong> Exit.</div>
+            <div class="note">🔗 Two pointers needed: prev & curr!</div>
+        </div>
+
+        <!-- Algorithm 8 -->
+        <div class="algorithm-card">
+            <h2>8️⃣ Display Singly<br>Linked List</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> If list is empty (<code>HEAD == NULL</code>), print "List is Empty" and exit.</div>
+            <div class="step"><strong>Step 2:</strong> Initialize <code>temp = HEAD</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Repeat while <code>temp != NULL</code>:</div>
+            <div class="step" style="margin-left: 20px;">• Print <code>temp → data</code><br>• Move to next: <code>temp = temp → next</code></div>
+            <div class="step"><strong>Step 4:</strong> Exit.</div>
+            <div class="note">👀 Simple traversal from HEAD to NULL!</div>
+        </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STACK USING LINKED LIST SECTION -->
+    <div style="width: 100%; max-width: 1400px; margin: 0 auto;">
+        <div class="section-header" onclick="toggleSection(this)">
+            <span>⛓ STACK USING LINKED LIST ⛓</span>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+            <div class="container">
+        <!-- Algorithm 9 -->
+        <div class="algorithm-card">
+            <h2>9️⃣ PUSH Operation<br>(Stack - Linked List)</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> Create a new node and assign the data to it.</div>
+            <div class="step"><strong>Step 2:</strong> Set the next pointer: <code>new_node → next = Top</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Update Top: <code>Top = new_node</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Exit.</div>
+            <div class="note">⬆️ Add to the top of the stack!</div>
+        </div>
+
+        <!-- Algorithm 10 -->
+        <div class="algorithm-card">
+            <h2>🔟 POP Operation<br>(Stack - Linked List)</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> Check Underflow: If <code>Top == NULL</code>, print "Stack Underflow" and exit.</div>
+            <div class="step"><strong>Step 2:</strong> Create temp pointer: <code>temp = Top</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Move Top: <code>Top = Top → next</code>.</div>
+            <div class="step"><strong>Step 4:</strong> Free memory of temp node.</div>
+            <div class="step"><strong>Step 5:</strong> Exit.</div>
+            <div class="note">⬇️ Remove from the top of the stack!</div>
+        </div>
+
+        <!-- Algorithm 11 -->
+        <div class="algorithm-card">
+            <h2>1️⃣1️⃣ PEEK Operation<br>(Stack - Linked List)</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> Check if stack is empty (<code>Top == NULL</code>). If yes, print "Stack is Empty".</div>
+            <div class="step"><strong>Step 2:</strong> Otherwise, return <code>Top → data</code>.</div>
+            <div class="step"><strong>Step 3:</strong> Exit.</div>
+            <div class="note">👁️ View top element without removing!</div>
+        </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INFIX TO POSTFIX SECTION -->
+    <div style="width: 100%; max-width: 1400px; margin: 0 auto;">
+        <div class="section-header" onclick="toggleSection(this)">
+            <span>🔄 INFIX TO POSTFIX CONVERSION 🔄</span>
+            <span class="toggle-icon">▼</span>
+        </div>
+        <div class="section-content">
+            <div class="container">
+        <!-- Algorithm 12 -->
+        <div class="algorithm-card">
+            <h2>1️⃣2️⃣ Infix to Postfix<br>Conversion</h2>
+            <h3>Algorithm</h3>
+            <div class="step"><strong>Step 1:</strong> First start scanning the expression from left to right.</div>
+            <div class="step"><strong>Step 2:</strong> If the scanned character is an operand, output it (print it).</div>
+            <div class="step"><strong>Step 3:</strong> Else (if it's an operator):</div>
+            <div class="step" style="margin-left: 20px;">
+                • If precedence of scanned operator is <strong>higher</strong> than precedence of operator in stack (or stack is empty or has '('), then <code>PUSH</code> operator in stack.<br>
+                • Else, <code>POP</code> all operators with <strong>greater or equal</strong> precedence than scanned operator. Once popped, <code>PUSH</code> this scanned operator. (If we see '(' while popping, stop and push scanned operator)
+            </div>
+            <div class="step"><strong>Step 4:</strong> If scanned character is '(', <code>PUSH</code> it to the stack.</div>
+            <div class="step"><strong>Step 5:</strong> If scanned character is ')', <code>POP</code> stack and output it until '(' is encountered. Discard both parenthesis.</div>
+            <div class="step"><strong>Step 6:</strong> Repeat Steps 2-5 until the whole infix expression is scanned.</div>
+            <div class="step"><strong>Step 7:</strong> Print output.</div>
+            <div class="step"><strong>Step 8:</strong> <code>POP</code> and output (print) until stack is not empty.</div>
+            <div class="note">⚙️ Operator Precedence: * / > + - (Left to Right)</div>
+        </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>🏆 Good Luck with Your Exam! 🏆</p>
+        <p style="margin-top: 10px; font-size: 0.8em;">Crafted with ❤️ | Keep Mining Data Structures 💎</p>
+    </div>
+
+    <script>
+        function toggleSection(header) {
+            header.classList.toggle('active');
+            const content = header.nextElementSibling;
+            content.classList.toggle('active');
+        }
+
+        function expandAll() {
+            const headers = document.querySelectorAll('.section-header');
+            headers.forEach(header => {
+                header.classList.add('active');
+                header.nextElementSibling.classList.add('active');
+            });
+        }
+
+        function collapseAll() {
+            const headers = document.querySelectorAll('.section-header');
+            headers.forEach(header => {
+                header.classList.remove('active');
+                header.nextElementSibling.classList.remove('active');
+            });
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark-mode');
+            // Save preference
+            localStorage.setItem('darkMode', document.body.classList.contains('dark-mode'));
+        }
+
+        // Load dark mode preference on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            const isDarkMode = localStorage.getItem('darkMode') === 'true';
+            if (isDarkMode) {
+                document.body.classList.add('dark-mode');
+            }
+        });
+
+        // Add hover sound effect indicator
+        document.querySelectorAll('button').forEach(btn => {
+            btn.addEventListener('click', function() {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
